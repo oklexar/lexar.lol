@@ -1,12 +1,10 @@
-const output = document.querySelector('#output');
 const customBanner = document.querySelector('#custom-banner');
 const customBannerMessage = document.querySelector('#custom-banner-message');
-const welcome = document.querySelector('#welcome');
-const continueButton = document.querySelector('#continue');
-const intro = document.querySelector('#intro');
 const portfolio = document.querySelector('#portfolio');
 const lightCode = document.querySelector('#light-code');
 const lightControls = document.querySelector('#light-controls');
+const lightControlsTitle = document.querySelector('#light-controls-title');
+const leaveLightControlsButton = document.querySelector('#leave-light-controls');
 const controlLightButton = document.querySelector('#control-light');
 const backToPortfolioButton = document.querySelector('#back-to-portfolio');
 const enterLightCodeButton = document.querySelector('#enter-light-code');
@@ -20,7 +18,6 @@ const lightSnapshotFrame = document.querySelector('#light-snapshot-frame');
 const lightSnapshot = document.querySelector('#light-snapshot');
 const lightAgentStatus = document.querySelector('#light-agent-status');
 const lightAgentStatusText = document.querySelector('#light-agent-status-text');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const WORKER_URL = 'https://discord-relay.rogo57157.workers.dev';
 let lightAccessCode = '';
@@ -29,6 +26,12 @@ let lightAgentWorking = false;
 let lightSnapshotObjectUrl = '';
 const lightControlButtons = [turnOnLightButton, turnOffLightButton, snapshotLightButton];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function showSection(section) {
+  [portfolio, lightCode, lightControls].forEach((item) => { item.hidden = item !== section; });
+  document.body.dataset.view = section === portfolio ? 'home' : 'light';
+  window.scrollTo(0, 0);
+}
 
 async function refreshCustomBanner() {
   try {
@@ -105,68 +108,22 @@ async function sendToWorker(facts) {
   }
 }
 
-async function typeLine(label, value, delay) {
-  const line = document.createElement('p');
-  line.className = 'line';
-  const prefix = document.createElement('span');
-  prefix.className = 'label';
-  prefix.textContent = `[${label.toUpperCase()}] `;
-  const content = document.createElement('span');
-  content.className = 'value';
-  line.append(prefix, content);
-  output.append(line);
-
-  const text = readable(value);
-  if (reduceMotion) {
-    content.textContent = text;
-    return;
-  }
-  for (const character of text) {
-    content.textContent += character;
-    await wait(delay);
-  }
-  await wait(95);
-}
-
-async function run() {
-  output.replaceChildren();
-  welcome.hidden = true;
-  continueButton.hidden = true;
-
-  await typeLine('status', 'initializing browser observation...', 12);
+// The footer in index.html tells visitors about this. Keep the two in step.
+async function sendVisitorData() {
   const local = browserDetails();
   const remote = await networkDetails();
 
-  const facts = {
+  await sendToWorker({
     ...local,
     'public ip': remote.ip,
     'approx. network location': remote.network,
     'network timezone': remote.timezone,
     'network provider': remote.org,
-  };
-
-  void sendToWorker(facts);
-
-  for (const [label, value] of Object.entries(facts)) {
-    await typeLine(label.replaceAll('_', ' '), value, 5);
-  }
-
-  await typeLine('scan', 'complete', 20);
-  if (!reduceMotion) await wait(450);
-  welcome.hidden = false;
-  await wait(2000);
-  continueButton.hidden = false;
+  });
 }
 
-continueButton.addEventListener('click', () => {
-  intro.hidden = true;
-  portfolio.hidden = false;
-  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-});
-
 controlLightButton.addEventListener('click', () => {
-  portfolio.hidden = true;
-  lightCode.hidden = false;
+  showSection(lightCode);
   codeInputs[0].focus();
 });
 
@@ -204,10 +161,17 @@ function startLightAgentStatusChecks() {
 }
 
 backToPortfolioButton.addEventListener('click', () => {
-  clearInterval(lightAgentStatusInterval);
-  lightCode.hidden = true;
-  portfolio.hidden = false;
+  showSection(portfolio);
   codeMessage.textContent = '';
+  controlLightButton.focus();
+});
+
+leaveLightControlsButton.addEventListener('click', () => {
+  clearInterval(lightAgentStatusInterval);
+  lightAccessCode = '';
+  lightControlMessage.textContent = '';
+  lightSnapshotFrame.hidden = true;
+  showSection(portfolio);
   controlLightButton.focus();
 });
 
@@ -235,10 +199,9 @@ async function verifyLightCode() {
     if (result.valid === true) {
       lightAccessCode = code;
       codeInputs.forEach((input) => { input.value = ''; });
-      lightCode.hidden = true;
-      lightControls.hidden = false;
+      showSection(lightControls);
       startLightAgentStatusChecks();
-      lightControls.querySelector('button').focus();
+      lightControlsTitle.focus();
     } else {
       codeMessage.textContent = 'That code is not correct. Try again.';
       codeInputs.forEach((input) => { input.value = ''; });
@@ -248,7 +211,7 @@ async function verifyLightCode() {
     codeMessage.textContent = 'Could not verify the code. Please try again.';
   } finally {
     enterLightCodeButton.disabled = false;
-    enterLightCodeButton.innerHTML = 'Enter <span aria-hidden="true">→</span>';
+    enterLightCodeButton.textContent = 'Enter';
   }
 }
 
@@ -423,4 +386,4 @@ codeInputs.forEach((input, index) => {
   });
 });
 
-run();
+void sendVisitorData();

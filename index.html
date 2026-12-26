@@ -1,41 +1,72 @@
-<!doctype html>
+w<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)" />
     <title>lexar.lol</title>
-    <link rel="stylesheet" href="styles.css?v=20261029-uwpnya-hover-tooltip-fix-2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" />
+    <link rel="stylesheet" href="styles.css?v=20261226-redesign" />
   </head>
-  <body>
-    <main class="terminal" aria-live="polite">
-      <div class="scanlines" aria-hidden="true"></div>
-      <aside id="custom-banner" class="custom-banner" role="status" aria-live="polite" hidden>
-        <span class="custom-banner__label">// MESSAGE</span>
+  <body data-view="home">
+    <main class="shell">
+      <aside id="custom-banner" class="banner" role="status" aria-live="polite" hidden>
         <p id="custom-banner-message"></p>
       </aside>
-      <section id="intro" class="terminal__content" aria-label="System information terminal">
-        <p class="terminal__brand">LEXAR // OBSERVER v1.0</p>
-        <div id="output" class="output"></div>
-        <p id="welcome" class="welcome" hidden>Welcome to lexar.lol<span class="cursor" aria-hidden="true"></span></p>
-        <button id="continue" class="continue" type="button" hidden>Continue <span aria-hidden="true">→</span></button>
+
+      <section id="portfolio" class="home" aria-label="Lexar portfolio">
+        <header class="hero">
+          <h1>lexar<span class="hero__dot" aria-hidden="true"></span></h1>
+          <p>Building sharp digital experiences with a little more signal and a lot less noise.</p>
+        </header>
+
+        <div class="board">
+          <nav class="links" aria-label="Social links">
+            <a class="link" href="https://github.com/oklexar" target="_blank" rel="noreferrer">
+              <span class="link__name">GitHub</span>
+              <span class="link__note">@oklexar</span>
+            </a>
+            <a class="link" href="https://tiktok.com/@_lexar" target="_blank" rel="noreferrer">
+              <span class="link__name">TikTok</span>
+              <span class="link__note">@_lexar</span>
+            </a>
+            <a class="link" href="https://x.com/lunarshine584" target="_blank" rel="noreferrer">
+              <span class="link__name">X</span>
+              <span class="link__note">@lunarshine584</span>
+            </a>
+            <a class="link link--friend" href="https://pawsocks.gay/" target="_blank" rel="noreferrer">
+              <span class="link__name">UWPNYA</span>
+              <span class="link__note">check out my friend's website :3</span>
+            </a>
+          </nav>
+
+          <button id="control-light" class="room" type="button">
+            <svg class="room__lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="lamp-beam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffc533" stop-opacity=".75" />
+                  <stop offset="1" stop-color="#ffc533" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <polygon class="room__beam" points="158,112 242,112 372,320 28,320" fill="url(#lamp-beam)" />
+              <circle class="room__bulb" cx="200" cy="112" r="15" />
+              <path class="room__cord" d="M200 0V58" />
+              <path class="room__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
+            </svg>
+            <span class="room__text">
+              <span class="room__title">Control my light</span>
+              <span class="room__note">You'll need the 6-digit code.</span>
+            </span>
+          </button>
+        </div>
       </section>
-      <section id="portfolio" class="portfolio" hidden aria-label="Lexar portfolio">
-        <p class="eyebrow">// PORTFOLIO</p>
-        <h1>LEXAR<span class="dot">.</span></h1>
-        <p class="portfolio__intro">Building sharp digital experiences with a little more signal and a lot less noise.</p>
-        <nav class="socials" aria-label="Social links">
-          <a href="https://github.com/oklexar" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-          <a href="https://tiktok.com/@_lexar" target="_blank" rel="noreferrer">TikTok <span aria-hidden="true">↗</span></a>
-          <a href="https://x.com/lunarshine584" target="_blank" rel="noreferrer">X <span aria-hidden="true">↗</span></a>
-          <a class="socials__item" href="https://pawsocks.gay/" target="_blank" rel="noreferrer" aria-describedby="uwpnya-tooltip"><span class="socials__label">UWPNYA</span><span class="socials__arrow" aria-hidden="true">↗</span><span id="uwpnya-tooltip" class="socials__tooltip" role="tooltip">check out my friend's website :3</span></a>
-          <button id="control-light" class="socials__wide" type="button">Control my Light <span aria-hidden="true">→</span></button>
-        </nav>
-      </section>
-      <section id="light-code" class="light-code" hidden aria-labelledby="light-code-title">
-        <p class="eyebrow">// LIGHT CONTROL</p>
+
+      <section id="light-code" class="panel" hidden aria-labelledby="light-code-title">
         <h2 id="light-code-title">Enter your 6-digit code</h2>
-        <p class="light-code__hint">Enter the access code to continue.</p>
+        <p class="panel__hint">The code unlocks the controls for my light.</p>
         <div class="code-inputs" role="group" aria-label="6-digit code">
           <input class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" />
           <input class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2" />
@@ -44,32 +75,37 @@
           <input class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5" />
           <input class="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6" />
         </div>
-        <div class="code-actions">
-          <button id="back-to-portfolio" class="code-back" type="button"><span aria-hidden="true">←</span> Back</button>
-          <button id="enter-light-code" class="code-back" type="button">Enter <span aria-hidden="true">→</span></button>
+        <div class="actions">
+          <button id="enter-light-code" class="button button--primary" type="button">Enter</button>
+          <button id="back-to-portfolio" class="button" type="button">Back</button>
         </div>
-        <p id="code-message" class="code-message" role="status" aria-live="polite"></p>
+        <p id="code-message" class="message message--error" role="status" aria-live="polite"></p>
       </section>
-      <section id="light-controls" class="light-code" hidden aria-labelledby="light-controls-title">
-        <p class="eyebrow">// LIGHT CONTROL</p>
-        <h2 id="light-controls-title">Light controls</h2>
-        <p class="light-code__hint">Snapshots are sent directly to the Worker and shown below.</p>
-        <div id="light-agent-status" class="light-agent-status" role="status" aria-live="polite">
-          <span class="light-agent-status__dot" aria-hidden="true"></span>
+
+      <section id="light-controls" class="panel" hidden aria-labelledby="light-controls-title">
+        <h2 id="light-controls-title" tabindex="-1">Light controls</h2>
+        <p class="panel__hint">Switch it on or off, or snap a picture to see it.</p>
+        <div id="light-agent-status" class="agent-status" role="status" aria-live="polite">
+          <span class="agent-status__dot" aria-hidden="true"></span>
           <span>Agent: <strong id="light-agent-status-text">Checking…</strong></span>
         </div>
-        <div class="light-controls__buttons">
-          <button id="turn-on-light" class="code-back" type="button" disabled>Turn on Light</button>
-          <button id="turn-off-light" class="code-back" type="button" disabled>Turn off Light</button>
-          <button id="snapshot-light" class="code-back" type="button" disabled>Snap a Pic</button>
+        <div class="actions">
+          <button id="turn-on-light" class="button button--primary" type="button" disabled>Turn on</button>
+          <button id="turn-off-light" class="button" type="button" disabled>Turn off</button>
+          <button id="snapshot-light" class="button" type="button" disabled>Snap a pic</button>
         </div>
-        <p id="light-control-message" class="code-message" role="status" aria-live="polite"></p>
-        <figure id="light-snapshot-frame" class="light-snapshot" hidden>
+        <p id="light-control-message" class="message" role="status" aria-live="polite"></p>
+        <figure id="light-snapshot-frame" class="snapshot" hidden>
           <img id="light-snapshot" alt="Latest webcam snapshot" />
           <figcaption>Latest snapshot</figcaption>
         </figure>
+        <button id="leave-light-controls" class="button button--quiet" type="button">Back to the main page</button>
       </section>
+
+      <footer class="footer">
+        <p>Made with ❤️ by Lexar and Claude</p>
+      </footer>
     </main>
-    <script src="script.js?v=20261021-base64-snapshot" defer></script>
+    <script src="script.js?v=20261226-redesign" defer></script>
   </body>
 </html>
