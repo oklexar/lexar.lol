@@ -1,4 +1,4 @@
-w<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -9,17 +9,34 @@ w<!doctype html>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=20261226-redesign" />
+    <link rel="stylesheet" href="styles.css?v=20261226-footer" />
   </head>
-  <body data-view="home">
+  <body data-view="light">
     <main class="shell">
       <aside id="custom-banner" class="banner" role="status" aria-live="polite" hidden>
         <p id="custom-banner-message"></p>
       </aside>
 
-      <section id="portfolio" class="home" aria-label="Lexar portfolio">
+      <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+        <svg class="welcome__lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="welcome-beam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffc533" stop-opacity=".75" />
+              <stop offset="1" stop-color="#ffc533" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <polygon class="lamp__beam" points="158,112 242,112 372,320 28,320" fill="url(#welcome-beam)" />
+          <circle class="lamp__bulb" cx="200" cy="112" r="15" />
+          <path class="lamp__cord" d="M200 0V58" />
+          <path class="lamp__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
+        </svg>
+        <h2 id="welcome-title">Welcome</h2>
+        <button id="enter-site" class="button button--primary" type="button">Come in</button>
+      </section>
+
+      <section id="portfolio" class="home" hidden aria-label="Lexar portfolio">
         <header class="hero">
-          <h1>lexar<span class="hero__dot" aria-hidden="true"></span></h1>
+          <h1 id="portfolio-title" tabindex="-1">lexar<span class="hero__dot" aria-hidden="true"></span></h1>
           <p>Building sharp digital experiences with a little more signal and a lot less noise.</p>
         </header>
 
@@ -51,10 +68,10 @@ w<!doctype html>
                   <stop offset="1" stop-color="#ffc533" stop-opacity="0" />
                 </linearGradient>
               </defs>
-              <polygon class="room__beam" points="158,112 242,112 372,320 28,320" fill="url(#lamp-beam)" />
-              <circle class="room__bulb" cx="200" cy="112" r="15" />
-              <path class="room__cord" d="M200 0V58" />
-              <path class="room__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
+              <polygon class="lamp__beam" points="158,112 242,112 372,320 28,320" fill="url(#lamp-beam)" />
+              <circle class="lamp__bulb" cx="200" cy="112" r="15" />
+              <path class="lamp__cord" d="M200 0V58" />
+              <path class="lamp__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
             </svg>
             <span class="room__text">
               <span class="room__title">Control my light</span>
@@ -106,6 +123,6 @@ w<!doctype html>
         <p>Made with ❤️ by Lexar and Claude</p>
       </footer>
     </main>
-    <script src="script.js?v=20261226-redesign" defer></script>
+    <script src="script.js?v=20261226-flight" defer></script>
   </body>
 </html>

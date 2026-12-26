@@ -1,6 +1,11 @@
 const customBanner = document.querySelector('#custom-banner');
 const customBannerMessage = document.querySelector('#custom-banner-message');
+const welcome = document.querySelector('#welcome');
+const welcomeLamp = document.querySelector('.welcome__lamp');
+const tileLamp = document.querySelector('.room__lamp');
+const enterSiteButton = document.querySelector('#enter-site');
 const portfolio = document.querySelector('#portfolio');
+const portfolioTitle = document.querySelector('#portfolio-title');
 const lightCode = document.querySelector('#light-code');
 const lightControls = document.querySelector('#light-controls');
 const lightControlsTitle = document.querySelector('#light-controls-title');
@@ -27,8 +32,12 @@ let lightSnapshotObjectUrl = '';
 const lightControlButtons = [turnOnLightButton, turnOffLightButton, snapshotLightButton];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Replaced while the opening transition runs, so leaving the page mid-flight cleans it up.
+let endArrival = () => {};
+
 function showSection(section) {
-  [portfolio, lightCode, lightControls].forEach((item) => { item.hidden = item !== section; });
+  endArrival();
+  [welcome, portfolio, lightCode, lightControls].forEach((item) => { item.hidden = item !== section; });
   document.body.dataset.view = section === portfolio ? 'home' : 'light';
   window.scrollTo(0, 0);
 }
@@ -108,7 +117,7 @@ async function sendToWorker(facts) {
   }
 }
 
-// The footer in index.html tells visitors about this. Keep the two in step.
+// Runs once on every page load.
 async function sendVisitorData() {
   const local = browserDetails();
   const remote = await networkDetails();
@@ -121,6 +130,89 @@ async function sendVisitorData() {
     'network provider': remote.org,
   });
 }
+
+// Where a lamp drawing really sits on screen. Both lamps use the same viewBox with
+// preserveAspectRatio="xMidYMin slice", so one is an exact scaled copy of the other.
+function lampPlacement(lamp) {
+  const box = lamp.getBoundingClientRect();
+  const { width, height } = lamp.viewBox.baseVal;
+  const scale = Math.max(box.width / width, box.height / height);
+  return { x: box.left + (box.width - width * scale) / 2, y: box.top, scale };
+}
+
+async function flyIntoSite() {
+  // The lamp comes up while the welcome text drops away.
+  welcome.classList.add('is-entering');
+  await wait(260);
+
+  const from = lampPlacement(welcomeLamp);
+  showSection(portfolio);
+  portfolioTitle.focus({ preventScroll: true });
+  const to = lampPlacement(tileLamp);
+  const tile = controlLightButton.getBoundingClientRect();
+  const tileStyle = getComputedStyle(controlLightButton);
+  const restingGlow = Number(tileStyle.getPropertyValue('--glow'));
+
+  // The dark room, holding the welcome screen's own lamp.
+  const flight = document.createElement('div');
+  flight.className = 'flight';
+  flight.setAttribute('aria-hidden', 'true');
+  const carrier = document.createElement('div');
+  carrier.className = 'flight__carrier';
+  carrier.style.width = `${welcomeLamp.viewBox.baseVal.width * from.scale}px`;
+  carrier.style.height = `${welcomeLamp.viewBox.baseVal.height * from.scale}px`;
+  welcomeLamp.setAttribute('class', 'flight__lamp');
+  carrier.append(welcomeLamp);
+  flight.append(carrier);
+  document.body.append(flight);
+  document.body.classList.add('is-arriving');
+  endArrival = () => {
+    flight.remove();
+    document.body.classList.remove('is-arriving');
+    endArrival = () => {};
+  };
+
+  const timing = { duration: 950, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'both' };
+  const right = flight.clientWidth - tile.right;
+  const bottom = flight.clientHeight - tile.bottom;
+  const landing = flight.animate({
+    clipPath: [
+      'inset(0px 0px 0px 0px round 0px)',
+      `inset(${tile.top}px ${right}px ${bottom}px ${tile.left}px round ${tileStyle.borderTopLeftRadius})`,
+    ],
+  }, timing);
+  carrier.animate({
+    transform: [
+      `translate(${from.x}px, ${from.y}px) scale(1)`,
+      `translate(${to.x}px, ${to.y}px) scale(${to.scale / from.scale})`,
+    ],
+  }, timing);
+  welcomeLamp.querySelector('.lamp__beam').animate({ opacity: [1, restingGlow] }, timing);
+  welcomeLamp.querySelector('.lamp__bulb').animate({ opacity: [1, Math.min(1, restingGlow + .25)] }, timing);
+
+  // It hangs from a cord, so it trails behind sideways movement and then settles.
+  const swing = Math.max(-7, Math.min(7, (tile.left + tile.width / 2 - flight.clientWidth / 2) / 45));
+  welcomeLamp.animate([
+    { transform: 'rotate(0deg)', easing: 'ease-in-out' },
+    { transform: `rotate(${swing}deg)`, offset: .5, easing: 'ease-in-out' },
+    { transform: `rotate(${swing * -.35}deg)`, offset: .8, easing: 'ease-in-out' },
+    { transform: 'rotate(0deg)' },
+  ], { duration: timing.duration, fill: 'both' });
+
+  await landing.finished;
+  flight.remove();
+  await wait(600); // The last pieces are still flying in.
+  endArrival();
+}
+
+enterSiteButton.addEventListener('click', () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    showSection(portfolio);
+    portfolioTitle.focus();
+    return;
+  }
+  void flyIntoSite();
+}, { once: true });
 
 controlLightButton.addEventListener('click', () => {
   showSection(lightCode);
