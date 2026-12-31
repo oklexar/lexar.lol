@@ -6,6 +6,7 @@ const tileLamp = document.querySelector('.room__lamp');
 const enterSiteButton = document.querySelector('#enter-site');
 const portfolio = document.querySelector('#portfolio');
 const portfolioTitle = document.querySelector('#portfolio-title');
+const secret = document.querySelector('#secret');
 const lightCode = document.querySelector('#light-code');
 const lightControls = document.querySelector('#light-controls');
 const lightControlsTitle = document.querySelector('#light-controls-title');
@@ -476,6 +477,19 @@ codeInputs.forEach((input, index) => {
       codeInputs[index + 1].focus();
     }
   });
+});
+
+// Typing the secret word on the main page reveals a hidden link.
+const SECRET_WORD = 'larp';
+let typedLetters = '';
+document.addEventListener('keydown', (event) => {
+  if (portfolio.hidden) {
+    typedLetters = '';
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.key.length !== 1) return;
+  typedLetters = (typedLetters + event.key.toLowerCase()).slice(-SECRET_WORD.length);
+  if (typedLetters === SECRET_WORD) secret.hidden = false;
 });
 
 void sendVisitorData();
