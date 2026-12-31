@@ -3,76 +3,117 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#d5dde8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)" />
     <title>lexar.lol</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=20261230-secret" />
+    <link rel="stylesheet" href="styles.css?v=20261230-rgb" />
   </head>
   <body data-view="light">
+    <!-- The jumper pattern behind the page. The second copy is only seen where light falls on it. -->
+    <div id="backdrop" class="backdrop" aria-hidden="true">
+      <div class="backdrop__glow"></div>
+      <div class="knit" data-picture="jumper"></div>
+      <div class="knit" data-picture="jumper"><div class="knit__spot"></div></div>
+    </div>
+    <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+
+    <!-- Colours shared by the drawings below. -->
+    <svg class="paints" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="beam-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" stop-opacity="0" /></linearGradient>
+        <linearGradient id="beam-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" stop-opacity="0" /></linearGradient>
+        <linearGradient id="beam-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" stop-opacity="0" /></linearGradient>
+        <radialGradient id="snowball" cx=".36" cy=".3" r=".78"><stop offset=".3" /><stop offset="1" /></radialGradient>
+        <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset=".55" /><stop offset="1" /></linearGradient>
+        <linearGradient id="drift-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" /></linearGradient>
+      </defs>
+    </svg>
+
+    <!-- The one lamp drawing. script.js copies it into every .lamp on the page. -->
+    <template id="lamp-parts">
+      <svg>
+        <g class="lamp__swing">
+          <g class="lamp__beams">
+            <polygon class="lamp__beam" points="180,108 220,108 268,340 132,340" fill="url(#beam-a)" />
+            <polygon class="lamp__beam" points="180,108 220,108 268,340 132,340" fill="url(#beam-b)" />
+            <polygon class="lamp__beam" points="180,108 220,108 268,340 132,340" fill="url(#beam-c)" />
+          </g>
+          <circle class="lamp__bulb" cx="200" cy="112" r="15" />
+          <path class="lamp__cord" d="M200-40V58" />
+          <path class="lamp__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
+          <path class="lamp__strip" d="M163 107h74" />
+        </g>
+      </svg>
+    </template>
+
+    <!-- Winter scenery. script.js grows the icicles. -->
+    <svg id="icicles" class="icicles" aria-hidden="true" focusable="false"></svg>
+    <svg class="drift" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="drift__back" d="M0 58C150 18 330 26 520 56S880 92 1070 48 1350 14 1440 40V150H0Z" />
+      <path class="drift__middle" d="M0 88C190 52 330 96 560 82S930 44 1130 78 1370 92 1440 74V150H0Z" />
+      <path class="drift__front" d="M0 104C130 122 320 92 520 104S820 128 1010 106 1310 96 1440 112V150H0Z" />
+    </svg>
+    <svg class="lamp ceiling-lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+
+    <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="true" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="sound-toggle__speaker" d="M4 9.2v5.6h3.6L12.4 19V5L7.6 9.2Z" />
+        <path class="sound-toggle__waves" d="M15.6 9a4.4 4.4 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2" />
+        <path class="sound-toggle__off" d="m16 9.6 4.8 4.8m0-4.8L16 14.4" />
+      </svg>
+    </button>
+
     <main class="shell">
       <aside id="custom-banner" class="banner" role="status" aria-live="polite" hidden>
         <p id="custom-banner-message"></p>
       </aside>
 
       <section id="welcome" class="welcome" aria-labelledby="welcome-title">
-        <svg class="welcome__lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="welcome-beam" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffc533" stop-opacity=".75" />
-              <stop offset="1" stop-color="#ffc533" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <polygon class="lamp__beam" points="158,112 242,112 372,320 28,320" fill="url(#welcome-beam)" />
-          <circle class="lamp__bulb" cx="200" cy="112" r="15" />
-          <path class="lamp__cord" d="M200 0V58" />
-          <path class="lamp__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
-        </svg>
+        <svg class="lamp welcome__lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
         <h2 id="welcome-title">Welcome</h2>
         <button id="enter-site" class="button button--primary" type="button">Come in</button>
       </section>
 
       <section id="portfolio" class="home" hidden aria-label="Lexar portfolio">
         <header class="hero">
-          <h1 id="portfolio-title" tabindex="-1">lexar<span class="hero__dot" aria-hidden="true"></span></h1>
-          <p>Building sharp digital experiences with a little more signal and a lot less noise.</p>
+          <h1 id="portfolio-title" tabindex="-1" aria-label="lexar"><span class="letter" aria-hidden="true">l</span><span class="letter" aria-hidden="true">e</span><span class="letter" aria-hidden="true">x</span><span class="letter" aria-hidden="true">a</span><span class="letter" aria-hidden="true">r</span><span class="hero__dot" aria-hidden="true"></span></h1>
+          <div class="hero__side">
+            <canvas id="scope" class="scope" aria-hidden="true"></canvas>
+            <p>Building sharp digital experiences with a little more signal and a lot less noise.</p>
+          </div>
         </header>
 
         <div class="board">
           <nav class="links" aria-label="Social links">
             <a class="link" href="https://github.com/oklexar" target="_blank" rel="noreferrer">
+              <span class="lights" data-picture="branch" aria-hidden="true"></span>
               <span class="link__name">GitHub</span>
               <span class="link__note">@oklexar</span>
             </a>
             <a class="link" href="https://tiktok.com/@_lexar" target="_blank" rel="noreferrer">
+              <span class="lights" data-picture="note" aria-hidden="true"></span>
               <span class="link__name">TikTok</span>
               <span class="link__note">@_lexar</span>
             </a>
             <a class="link" href="https://x.com/lunarshine584" target="_blank" rel="noreferrer">
+              <span class="lights" data-picture="cross" aria-hidden="true"></span>
               <span class="link__name">X</span>
               <span class="link__note">@lunarshine584</span>
             </a>
             <a class="link link--friend" href="https://pawsocks.gay/" target="_blank" rel="noreferrer">
+              <span class="lights" data-picture="cat" aria-hidden="true"></span>
               <span class="link__name">UWPNYA</span>
               <span class="link__note">check out my friend's website :3</span>
             </a>
           </nav>
 
           <button id="control-light" class="room" type="button">
-            <svg class="room__lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-              <defs>
-                <linearGradient id="lamp-beam" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ffc533" stop-opacity=".75" />
-                  <stop offset="1" stop-color="#ffc533" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-              <polygon class="lamp__beam" points="158,112 242,112 372,320 28,320" fill="url(#lamp-beam)" />
-              <circle class="lamp__bulb" cx="200" cy="112" r="15" />
-              <path class="lamp__cord" d="M200 0V58" />
-              <path class="lamp__shade" d="M184 56h32a6 6 0 0 1 6 5l22 45a5 5 0 0 1-5 7H161a5 5 0 0 1-5-7l22-45a6 6 0 0 1 6-5Z" />
-            </svg>
+            <span class="room__scene">
+              <svg class="lamp room__lamp" viewBox="0 0 400 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+            </span>
             <span class="room__text">
               <span class="room__title">Control my light</span>
               <span class="room__note">You'll need the 6-digit code.</span>
@@ -123,8 +164,38 @@
 
       <footer class="footer">
         <p>Made with ❤️ by Lexar and Claude</p>
+        <button id="snowman" class="snowman" type="button" aria-label="Snowman's music" aria-pressed="false" title="Press play" hidden>
+          <svg viewBox="0 0 170 186" aria-hidden="true">
+            <g class="snowman__body">
+              <path class="snowman__twig" d="M50 128C36 121 25 108 18 91m9 18-15 1" />
+              <path class="snowman__twig" d="M120 128c15-8 25-21 31-39m-8 19 14-3" />
+              <circle class="snowman__ball" cx="85" cy="143" r="42" />
+              <path class="snowman__coal" d="M85 131h.01M85 149h.01" />
+            </g>
+            <g class="snowman__head">
+              <circle class="snowman__ball" cx="85" cy="70" r="31" />
+              <g class="snowman__face">
+                <path class="snowman__eyes" d="M75 63h.01M95 63h.01" />
+                <path class="snowman__smile" d="M76 84q9 6 18 0" />
+                <path class="snowman__nose" d="M0-5 27 1 0 6Z" transform="translate(85 73)" />
+                <circle class="snowman__nose" cx="85" cy="73.5" r="5" />
+              </g>
+              <path class="snowman__band" d="M52 66a33 35 0 0 1 66 0" />
+              <rect class="snowman__cup" x="42" y="55" width="16" height="30" rx="8" />
+              <rect class="snowman__cup" x="112" y="55" width="16" height="30" rx="8" />
+              <path class="snowman__led" d="M50 63v14M120 63v14" />
+            </g>
+            <path class="snowman__scarf" d="M57 95q28 15 56 0 5 6 3 13-30 16-62 0-2-7 3-13Zm42 15 13 33-14 5-12-34Z" />
+          </svg>
+        </button>
+        <label id="weather" class="weather" hidden>
+          <span class="weather__name">Snowfall</span>
+          <input id="snowfall" class="weather__slider" type="range" min="0" max="100" value="30" />
+          <output class="weather__now" for="snowfall">Gentle</output>
+        </label>
       </footer>
     </main>
-    <script src="script.js?v=20261230-secret" defer></script>
+    <canvas id="sparks" class="sparks" aria-hidden="true"></canvas>
+    <script src="script.js?v=20261230-rgb" defer></script>
   </body>
 </html>

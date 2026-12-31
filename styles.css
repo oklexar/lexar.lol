@@ -1,16 +1,31 @@
 :root {
   color-scheme: light dark;
-  --bg: #eceef1;
+  --bg: #d5dde8;
   --surface: #ffffff;
   --ink: #14161a;
-  --muted: #59606b;
+  --muted: #4f5662;
   --line: #d5d9df;
-  --lamp: #ffc533;
   --danger: #b3261e;
   --ok: #1d7a46;
   --friend: #c2226f;
   --friend-bg: #ffe3f0;
   --radius: 20px;
+  --stitch: rgba(62, 88, 132, .13);
+  --lights-off: rgba(62, 88, 132, .13);
+  --snow: #ffffff;
+  --drift-back: #c1cddd;
+  --drift-middle: #dde5ef;
+  --drift-front: #f7f9fc;
+
+  /* The moving light. script.js turns --hue round the colour wheel and everything lit follows. */
+  --hue: 45;
+  --light-a: hsl(var(--hue) 100% 60%);
+  --light-b: hsl(calc(var(--hue) + 120) 100% 60%);
+  --light-c: hsl(calc(var(--hue) + 240) 100% 60%);
+  /* Pale enough for dark text at every hue. */
+  --accent: hsl(var(--hue) 100% 76%);
+  --accent-2: hsl(calc(var(--hue) + 60) 100% 76%);
+  --rainbow: hsl(0 100% 60%), hsl(60 100% 55%), hsl(120 90% 50%), hsl(180 100% 50%), hsl(240 100% 66%), hsl(300 100% 60%), hsl(360 100% 60%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,12 +39,19 @@
     --ok: #6fd79b;
     --friend: #ff8cc0;
     --friend-bg: #351a28;
+    --stitch: rgba(160, 185, 230, .075);
+    --lights-off: rgba(160, 185, 230, .13);
+    --snow: #e6edf8;
+    --drift-back: #1c212a;
+    --drift-middle: #252c38;
+    --drift-front: #303949;
   }
 }
 
 /* The light pages are always a dark room, whatever the visitor's theme. */
-body[data-view="light"] {
+body[data-view="light"], .flight {
   color-scheme: dark;
+  --stitch: rgba(160, 185, 230, .06);
   --bg: #0d0e11;
   --surface: #1a1c21;
   --ink: #f2f3f5;
@@ -49,6 +71,7 @@ body[data-view="light"] {
 [hidden] { display: none !important; }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -57,11 +80,6 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-body[data-view="light"] {
-  background-image: radial-gradient(60rem 34rem at 50% -8rem, rgba(255, 197, 51, .2), transparent 70%);
-  background-repeat: no-repeat;
-}
-
 h1, h2, p, figure { margin: 0; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -79,25 +97,133 @@ h1:focus, h2:focus { outline: none; }
   padding: clamp(1.25rem, 4vw, 2.5rem);
 }
 
+/* Falling snow, drawn by script.js behind everything else. */
+.snow {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flight .snow { position: absolute; z-index: auto; }
+
+/* The jumper pattern, and the light that falls on it. */
+.paints { position: absolute; width: 0; height: 0; }
+#beam-a stop { stop-color: var(--light-a); }
+#beam-b stop { stop-color: var(--light-b); }
+#beam-c stop { stop-color: var(--light-c); }
+#snowball stop:first-child { stop-color: #fff; }
+#snowball stop:last-child { stop-color: #b9c8df; }
+#ice stop:nth-child(1) { stop-color: #fff; }
+#ice stop:nth-child(2) { stop-color: #a9bfdd; }
+#ice stop:nth-child(3) { stop-color: hsl(var(--hue) 100% 84%); }
+#drift-front stop:first-child { stop-color: var(--drift-front); }
+#drift-front stop:last-child { stop-color: var(--drift-middle); }
+
+.backdrop { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.flight .backdrop { position: absolute; z-index: auto; animation: glow-out .6s ease both; }
+.backdrop__glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(46rem 32rem at 50% -8rem, hsl(var(--hue) 100% 60% / .24), transparent 70%),
+    radial-gradient(44rem 30rem at 12% -10rem, hsl(calc(var(--hue) + 120) 100% 60% / .2), transparent 70%),
+    radial-gradient(44rem 30rem at 88% -10rem, hsl(calc(var(--hue) + 240) 100% 60% / .22), transparent 70%);
+}
+body[data-view="light"] .backdrop__glow, .flight .backdrop__glow { opacity: 1; }
+@media (prefers-color-scheme: dark) { .backdrop__glow { opacity: .75; } }
+.knit {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: center top / 154px repeat;
+  mask: center top / 154px repeat;
+  background: var(--stitch);
+}
+.knit + .knit { background: none; }
+.knit__spot { position: absolute; top: -21rem; left: -21rem; width: 42rem; height: 42rem; }
+.knit__spot::before, .knit__ring {
+  border-radius: 50%;
+  background: conic-gradient(var(--rainbow));
+}
+.knit__spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .9;
+  -webkit-mask: radial-gradient(closest-side, #000, transparent);
+  mask: radial-gradient(closest-side, #000, transparent);
+  animation: spin 9s linear infinite;
+}
+.knit__ring {
+  position: absolute;
+  top: -34rem;
+  left: -34rem;
+  width: 68rem;
+  height: 68rem;
+  -webkit-mask: radial-gradient(closest-side, transparent 55%, #000 80%, transparent);
+  mask: radial-gradient(closest-side, transparent 55%, #000 80%, transparent);
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* Click effects, above everything. */
+.sparks { position: fixed; z-index: 30; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Scenery */
+.icicles { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 7rem; overflow: visible; }
+.icicle { fill: url(#ice); transform-box: fill-box; transform-origin: 50% 0; }
+.icicles__snow { fill: var(--snow); }
+.drift { position: absolute; z-index: -1; bottom: 0; left: 0; width: 100%; height: clamp(5.5rem, 17vh, 9rem); }
+.drift__back { fill: var(--drift-back); }
+.drift__middle { fill: var(--drift-middle); }
+.drift__front { fill: url(#drift-front); }
+body[data-view="light"] :is(.icicles, .drift) { display: none; }
+
+.sound-toggle {
+  position: fixed;
+  z-index: 5;
+  top: .9rem;
+  right: .9rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  animation: glow-in .5s ease;
+}
+.sound-toggle svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sound-toggle__speaker { fill: currentColor; }
+.sound-toggle[aria-pressed="true"] .sound-toggle__off, .sound-toggle[aria-pressed="false"] .sound-toggle__waves { display: none; }
+.sound-toggle:hover { background: var(--ink); color: var(--bg); }
+
 /* Banner */
 .banner {
   padding: .85rem 1.15rem;
   border-radius: 14px;
-  background: var(--lamp);
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
   color: #14161a;
   font-weight: 500;
 }
 .banner p { overflow-wrap: anywhere; white-space: pre-wrap; }
 
 /* Lamp drawing, shared by the welcome screen and the light tile. --glow sets its brightness. */
-.lamp__beam { opacity: var(--glow); transition: opacity .35s ease; }
-.lamp__bulb { fill: var(--lamp); opacity: calc(var(--glow) + .25); transition: opacity .35s ease; }
+.lamp { overflow: visible; }
+.lamp__beams { isolation: isolate; opacity: var(--glow); transition: opacity .35s ease; }
+.lamp__beam { mix-blend-mode: plus-lighter; }
+#beam-a stop:first-child, #beam-b stop:first-child, #beam-c stop:first-child { stop-opacity: .85; }
+.lamp__bulb { fill: #fff; opacity: calc(var(--glow) + .25); transition: opacity .35s ease; }
+.lamp__strip { fill: none; stroke: var(--light-a); stroke-width: 5; stroke-linecap: round; }
 .lamp__cord { fill: none; stroke: #4a4f5a; stroke-width: 3; }
 .lamp__shade { fill: #353a44; }
 
 /* Welcome */
 .welcome {
-  --glow: .3;
+  --glow: .5;
   display: grid;
   justify-items: center;
   gap: 1.75rem;
@@ -105,7 +231,7 @@ h1:focus, h2:focus { outline: none; }
   padding-top: min(36vh, 18rem);
   text-align: center;
 }
-.welcome__lamp {
+.welcome__lamp, .ceiling-lamp {
   position: absolute;
   z-index: -1;
   top: 0;
@@ -115,7 +241,13 @@ h1:focus, h2:focus { outline: none; }
   min-height: 75vh;
   transform: translateX(-50%);
 }
+/* On the light pages the lamp hangs higher and smaller, clear of the text. */
+.ceiling-lamp { --glow: .3; width: min(100%, 40rem); min-height: 0; transform: translate(-50%, -17%); visibility: hidden; }
+.panel :is(h2, p, .agent-status, figcaption) { text-shadow: 0 0 .5rem #0d0e11, 0 0 .5rem #0d0e11; }
+.panel :is(.panel__hint, .agent-status, .message:not(.message--error)) { color: #ced3dc; }
+body:has(.panel:not([hidden])) .ceiling-lamp { visibility: visible; }
 .welcome h2 {
+  text-shadow: calc(var(--beam-a, 0) * .3px) 4px 0 hsl(var(--hue) 100% 60% / .6), calc(var(--beam-b, 0) * .3px) 4px 0 hsl(calc(var(--hue) + 120) 100% 60% / .6), calc(var(--beam-c, 0) * .3px) 4px 0 hsl(calc(var(--hue) + 240) 100% 60% / .6);
   font-size: clamp(3.75rem, min(17vw, 16vh), 7rem);
   font-weight: 800;
   letter-spacing: -.035em;
@@ -123,7 +255,7 @@ h1:focus, h2:focus { outline: none; }
   text-wrap: balance;
 }
 .welcome .button { min-height: 3.35rem; padding-inline: 2rem; font-size: 1.1rem; }
-.welcome:has(.button:hover), .welcome:has(.button:focus-visible) { --glow: .65; }
+.welcome:has(.button:hover), .welcome:has(.button:focus-visible) { --glow: .85; }
 .welcome.is-entering { --glow: 1; }
 
 /* Leaving the welcome screen: its text drops away, then script.js flies the
@@ -141,27 +273,22 @@ body:has(.welcome:not([hidden])) .footer { visibility: hidden; }
   background: #0d0e11;
   pointer-events: none;
 }
-.flight::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(60rem 34rem at 50% -8rem, rgba(255, 197, 51, .2), transparent 70%) no-repeat;
-  animation: glow-out .6s ease both;
-}
 .flight__carrier { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 .flight__lamp { display: block; width: 100%; height: 100%; transform-origin: 50% 0; }
 
 /* While the room is in the air it stands in for the tile's own background and lamp. */
-body:has(.flight) .room { z-index: 11; background: transparent; }
-body:has(.flight) .room__lamp { visibility: hidden; }
+body:has(.flight) .room { z-index: 11; }
+body:has(.flight) :is(.room__scene, .room .snowcap) { visibility: hidden; }
 body:has(.flight) .banner { position: relative; z-index: 12; }
 
 /* Everything else flies in. Delays follow the edge of the shrinking room. */
-.is-arriving :is(.hero h1, .hero p, .link, .room__text, .footer) {
+.is-arriving :is(.letter, .hero__dot, .hero__side, .link, .room__text, .footer > *, .icicle) {
   animation: fly-in .8s cubic-bezier(.16, 1, .3, 1) var(--delay) both;
 }
-.is-arriving .hero h1 { --x: -7rem; --delay: .32s; }
-.is-arriving .hero p { --x: 7rem; --delay: .56s; }
+.is-arriving :is(.letter, .hero__dot) { --y: -6rem; --delay: calc(.28s + var(--i, 5) * .05s); }
+.is-arriving .hero__side { --x: 7rem; --delay: .56s; }
+.is-arriving .icicle { --y: -5rem; --delay: calc(.4s + var(--i) * .02s); }
+.is-arriving .drift { transform-origin: 50% 100%; animation: rise .9s cubic-bezier(.16, 1, .3, 1) .3s both; }
 /* The cursor is still where "Come in" was; without this a tile would fly in already hovered. */
 .is-arriving .link { --y: 7rem; pointer-events: none; }
 .is-arriving .link:nth-child(1) { --delay: .42s; }
@@ -169,9 +296,11 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
 .is-arriving .link:nth-child(2) { --delay: .58s; }
 .is-arriving .link:nth-child(4) { --delay: .66s; }
 .is-arriving .room__text { --y: 3rem; --delay: .62s; }
-.is-arriving .footer { --x: -5rem; --delay: .7s; }
+.is-arriving .footer > * { --y: 1.25rem; --delay: .66s; }
 @keyframes fly-in { from { opacity: 0; transform: translate(var(--x, 0), var(--y, 0)); } }
 @keyframes glow-out { to { opacity: 0; } }
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes glow-in { from { opacity: 0; } }
 
 /* Home */
 .home {
@@ -198,8 +327,12 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
   height: .17em;
   margin-left: .07em;
   border-radius: 50%;
-  background: var(--lamp);
+  background: var(--light-a);
+  box-shadow: 0 0 .35em hsl(var(--hue) 100% 60% / .7);
 }
+.letter { display: inline-block; cursor: pointer; }
+.hero__side { display: grid; gap: .9rem; width: min(21rem, 100%); }
+.scope { width: 100%; height: 5.25rem; }
 .hero p {
   max-width: 21rem;
   color: var(--muted);
@@ -219,6 +352,7 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
   gap: .85rem;
 }
 .link {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -243,6 +377,52 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
   transition: color .18s ease;
 }
 .link:hover, .link:active { background: var(--ink); color: var(--bg); }
+
+/* Tiles lean towards the cursor and get a ring of moving light. */
+.link, .room { transition: background-color .18s ease, color .18s ease, transform .22s ease-out; }
+:is(.link, .room):hover { transform: perspective(50rem) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg)) translateY(-4px); }
+:is(.link, .room)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -4px;
+  padding: 4px;
+  border-radius: calc(var(--radius) + 4px);
+  background: conic-gradient(from calc(var(--hue) * 1deg), var(--rainbow));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity .2s ease;
+  pointer-events: none;
+}
+:is(.link, .room):is(:hover, :focus-visible)::before { opacity: 1; }
+
+/* Snow that settles on top of a tile. */
+.snowcap { position: absolute; z-index: 2; top: -18px; left: 0; width: 100%; height: 40px; overflow: visible; fill: var(--snow); filter: drop-shadow(0 1px 1px rgba(62, 88, 132, .4)); pointer-events: none; }
+
+/* A picture made of little lamps. A sweep of colour crosses it now and then; hovering lights it all. */
+.lights {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.15rem;
+  width: 5.25rem;
+  height: 5.25rem;
+  overflow: hidden;
+  background: var(--lights-off);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.lights::before, .lights::after { content: ""; position: absolute; inset: 0; }
+.lights::before { background: linear-gradient(105deg, transparent 25%, var(--light-a), var(--light-b), transparent 75%); animation: sweep 5s linear infinite; }
+.link:nth-child(2) .lights::before { animation-delay: -3.6s; }
+.link:nth-child(3) .lights::before { animation-delay: -2.4s; }
+.link:nth-child(4) .lights::before { animation-delay: -1.2s; }
+.lights::after { width: 400%; background: linear-gradient(90deg, var(--rainbow), var(--rainbow)); opacity: 0; transition: opacity .2s ease; animation: run 2.4s linear infinite; }
+.link:is(:hover, :focus-visible) .lights::after { opacity: 1; }
+.link--friend:hover .lights::after { background: #fff; }
+@keyframes sweep { from { transform: translateX(-110%); } 60%, to { transform: translateX(110%); } }
+@keyframes run { to { transform: translateX(-50%); } }
 .link:hover .link__note, .link:active .link__note { color: inherit; }
 
 .link--friend { background: var(--friend-bg); color: var(--friend); }
@@ -257,18 +437,26 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
 
 /* Light tile */
 .room {
-  --glow: .3;
+  --glow: .6;
   position: relative;
   display: flex;
   align-items: flex-end;
   min-height: 19.85rem;
   padding: 1.35rem;
-  overflow: hidden;
   border: 0;
   border-radius: var(--radius);
-  background: #0d0e11;
+  background: none;
   color: #f2f3f5;
   text-align: left;
+}
+/* The coloured light spills out onto the page. */
+.room__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #0d0e11;
+  box-shadow: -1.5rem 1rem 4rem -1.5rem hsl(var(--hue) 100% 60% / .5), 0 1.5rem 4rem -1.5rem hsl(calc(var(--hue) + 120) 100% 60% / .5), 1.5rem 1rem 4rem -1.5rem hsl(calc(var(--hue) + 240) 100% 60% / .5);
 }
 .room__lamp { position: absolute; inset: 0; width: 100%; height: 100%; }
 .room:hover, .room:focus-visible { --glow: 1; }
@@ -310,9 +498,15 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
   font-size: clamp(1.5rem, 6vw, 2.25rem);
   font-weight: 650;
   text-align: center;
-  caret-color: var(--lamp);
+  caret-color: var(--light-a);
 }
-.code-input:focus { border-color: var(--lamp); outline: none; }
+.code-input:nth-child(2) { --n: 1; }
+.code-input:nth-child(3) { --n: 2; }
+.code-input:nth-child(4) { --n: 3; }
+.code-input:nth-child(5) { --n: 4; }
+.code-input:nth-child(6) { --n: 5; }
+.code-input:focus, .code-input.is-filled { border-color: hsl(calc(var(--hue) + var(--n, 0) * 60) 100% 68%); outline: none; }
+.code-input.is-filled { box-shadow: 0 0 1.5rem hsl(calc(var(--hue) + var(--n, 0) * 60) 100% 60% / .45); }
 
 .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.5rem; }
 .button {
@@ -324,9 +518,10 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
   font-weight: 600;
 }
 .button:hover { background: #3a3f49; }
-.button--primary { background: var(--lamp); color: #14161a; }
-.button--primary:hover { background: #ffd566; }
-.button:disabled { background: #202329; color: #7f8693; cursor: not-allowed; }
+.button--primary, .button--primary:hover { background: linear-gradient(100deg, var(--accent), var(--accent-2)); color: #14161a; box-shadow: 0 0 2.25rem -.25rem hsl(var(--hue) 100% 60% / .55); }
+.button--primary:hover { box-shadow: 0 0 3rem .1rem hsl(var(--hue) 100% 60% / .8); }
+.button:active { transform: scale(.96); }
+.button:disabled { box-shadow: none; background: #202329; color: #7f8693; cursor: not-allowed; }
 .button--quiet {
   margin-top: 1.5rem;
   padding-inline: 0;
@@ -350,7 +545,36 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
 .snapshot img { display: block; width: 100%; border-radius: var(--radius); }
 .snapshot figcaption { margin-top: .6rem; color: var(--muted); font-size: .9rem; }
 
-.footer { color: var(--muted); font-size: .85rem; }
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: .75rem 1.5rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.snowman { width: 5.75rem; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transition: transform .2s ease; }
+.snowman:hover { transform: scale(1.08); }
+.snowman svg { display: block; width: 100%; overflow: visible; }
+.snowman path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.snowman__head { transform-box: fill-box; transform-origin: 50% 90%; }
+.snowman__ball { fill: url(#snowball); }
+.snowman__twig { stroke: #6b4a34; stroke-width: 4; }
+.snowman__coal, .snowman__eyes { stroke: #1b1e24; stroke-width: 7; }
+.snowman__smile { stroke: #1b1e24; stroke-width: 3; }
+.snowman .snowman__nose { fill: #f0803c; }
+.snowman__band { stroke: #2b2f37; stroke-width: 7; }
+.snowman__cup { fill: #2b2f37; }
+.snowman__led { stroke: var(--light-a); stroke-width: 4; }
+.snowman .snowman__scarf { fill: hsl(calc(var(--hue) + 180) 75% 50%); }
+.weather { --size: calc(1.15rem + var(--amount, .3) * 1rem); display: grid; grid-template-columns: auto auto; justify-content: space-between; justify-self: end; width: 13rem; }
+.weather__now { grid-row: 1; grid-column: 2; color: var(--ink); font-weight: 600; }
+.weather__slider { grid-column: 1 / -1; width: 100%; height: 2.4rem; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.weather__slider::-webkit-slider-runnable-track { height: .5rem; border-radius: 1rem; background: linear-gradient(90deg, var(--light-a), var(--light-b)) 0 / calc(var(--size) / 2 + var(--amount, .3) * (100% - var(--size))) no-repeat, rgba(110, 130, 165, .35); }
+.weather__slider::-moz-range-track { height: .5rem; border-radius: 1rem; background: rgba(110, 130, 165, .35); }
+.weather__slider::-moz-range-progress { height: .5rem; border-radius: 1rem; background: linear-gradient(90deg, var(--light-a), var(--light-b)); }
+.weather__slider::-webkit-slider-thumb { -webkit-appearance: none; width: var(--size); height: var(--size); margin-top: calc((.5rem - var(--size)) / 2); border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 35%, #b9c8df); box-shadow: 0 1px 4px rgba(30, 50, 90, .5); }
+.weather__slider::-moz-range-thumb { width: var(--size); height: var(--size); border: 0; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff 35%, #b9c8df); box-shadow: 0 1px 4px rgba(30, 50, 90, .5); }
 
 /* Appears when someone types "larp" on the main page. Faint on purpose. */
 .secret {
@@ -379,10 +603,20 @@ body:has(.flight) .banner { position: relative; z-index: 12; }
   .board { grid-template-columns: minmax(0, 1fr); }
   .room { min-height: 17rem; }
   /* From the right it would push the page sideways on a narrow screen. */
-  .is-arriving .hero p { --x: -5rem; --delay: .4s; }
+  .is-arriving .hero__side { --x: -5rem; --delay: .4s; }
+  .hero__side { width: 100%; }
+  .scope { height: 4rem; }
+  .shell { padding-top: 4.25rem; }
+  .sound-toggle { position: absolute; }
+}
+@media (max-width: 640px) {
+  .footer { grid-template-columns: auto 1fr; }
+  .footer p { grid-row: 2; grid-column: 1 / -1; }
+  .snowman { width: 4.75rem; }
 }
 @media (max-width: 420px) {
   .link { min-height: 8rem; padding: 1.1rem; gap: 1.25rem; }
+  .lights { top: 2.9rem; right: .9rem; width: 3.5rem; height: 3.5rem; }
   .link__name { font-size: 1.4rem; }
   .link--friend .link__name { font-size: 1.1rem; }
   .link__note { font-size: .92rem; }
